@@ -44,7 +44,7 @@ source "hcloud" "talos" {
   server_type  = "${var.server_type}"
   ssh_username = "root"
 
-  snapshot_name   = "talos-${var.talos_version}-${var.arch}"
+  snapshot_name = "talos-${var.talos_version}-${var.arch}"
   snapshot_labels = {
     type    = "infra",
     os      = "talos",
