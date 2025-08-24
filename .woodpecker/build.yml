@@ -21,6 +21,8 @@ steps:
   - name: build
     image: *packer_image
     commands:
+      - echo $PACKER_CONFIG_DIR
+      - ls $PACKER_CONFIG_DIR
       - packer build .
     environment:
       HCLOUD_TOKEN:
