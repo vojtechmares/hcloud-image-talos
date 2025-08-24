@@ -12,8 +12,14 @@ steps:
       - packer init .
       - packer fmt -check .
       - packer validate .
+    environment:
+      HCLOUD_TOKEN:
+        from_secret: hcloud_token
 
   - name: build
     image: *packer_image
     commands:
       - packer build .
+    environment:
+      HCLOUD_TOKEN:
+        from_secret: hcloud_token
