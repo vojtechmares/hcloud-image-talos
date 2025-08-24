@@ -1,0 +1,19 @@
+when:
+  - event: push
+    branch: main
+
+variables:
+  - &packer_image "hashicorp/packer:light"
+
+steps:
+  - name: validate
+    image: *packer_image
+    commands:
+      - packer init .
+      - packer fmt -check .
+      - packer validate .
+
+  - name: build
+    image: *packer_image
+    commands:
+      - packer build .
