@@ -4,25 +4,26 @@ when:
 
 variables:
   - &packer_image "hashicorp/packer:light"
+  - &packer_config_dir "${CI_WORKSPACE}/.packer.d"
 
 steps:
   - name: validate
     image: *packer_image
     commands:
-      - export PACKER_CONFIG_DIR=${CI_WORKSPACE}/.packer.d
       - packer init .
       - packer fmt -check .
       - packer validate .
     environment:
       HCLOUD_TOKEN:
         from_secret: hcloud_token
+      PACKER_CONFIG_DIR: *packer_config_dir
 
   - name: build
     image: *packer_image
     commands:
-      - export PACKER_CONFIG_DIR=${CI_WORKSPACE}/.packer.d
       - packer build .
     environment:
       HCLOUD_TOKEN:
         from_secret: hcloud_token
+      PACKER_CONFIG_DIR: *packer_config_dir
     depends_on: [validate]
