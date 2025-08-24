@@ -13,7 +13,7 @@ steps:
   - name: validate
     image: *packer_image
     commands:
-      - export PACKER_CONFIG_DIR=${CI_WORKSPACE}/.packer.d
+      - export PACKER_CONFIG_DIR=$${CI_WORKSPACE}/.packer.d
       - packer init .
       - packer fmt -check .
       - packer validate .
@@ -24,7 +24,7 @@ steps:
   - name: build
     image: *packer_image
     commands:
-      - export PACKER_CONFIG_DIR=${CI_WORKSPACE}/.packer.d
+      - export PACKER_CONFIG_DIR=$${CI_WORKSPACE}/.packer.d
       - echo "- workspace"
       - echo ${CI_WORKSPACE}
       - echo "- double dollar workspace"
