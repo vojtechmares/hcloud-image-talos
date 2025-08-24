@@ -23,3 +23,4 @@ steps:
     environment:
       HCLOUD_TOKEN:
         from_secret: hcloud_token
+    depends_on: [validate]
