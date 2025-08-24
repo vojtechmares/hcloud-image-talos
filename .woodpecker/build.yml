@@ -25,14 +25,6 @@ steps:
     image: *packer_image
     commands:
       - export PACKER_CONFIG_DIR=$${CI_WORKSPACE}/.packer.d
-      - echo "- workspace"
-      - echo ${CI_WORKSPACE}
-      - echo "- double dollar workspace"
-      - echo $${CI_WORKSPACE}
-      - echo "- PACKER_CONFIG_DIR"
-      - echo $PACKER_CONFIG_DIR
-      - echo "- ls"
-      - ls $PACKER_CONFIG_DIR
       - packer build .
     environment:
       HCLOUD_TOKEN:
