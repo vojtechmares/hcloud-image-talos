@@ -6,6 +6,10 @@ variables:
   - &packer_image "hashicorp/packer:light"
   - &packer_config_dir "${CI_WORKSPACE}/.packer.d"
 
+workspace:
+  base: /woodpecker
+  path: hcloud-image-talos
+
 steps:
   - name: validate
     image: *packer_image
@@ -21,8 +25,13 @@ steps:
   - name: build
     image: *packer_image
     commands:
+      - echo "- workspace"
       - echo ${CI_WORKSPACE}
+      - echo "- double dollar workspace"
+      - echo $${CI_WORKSPACE}
+      - echo "- PACKER_CONFIG_DIR"
       - echo $PACKER_CONFIG_DIR
+      - echo "- ls"
       - ls $PACKER_CONFIG_DIR
       - packer build .
     environment:
