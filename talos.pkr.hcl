@@ -15,7 +15,7 @@ variable "hcloud_token" {
 
 variable "talos_version" {
   type    = string
-  default = "v1.10.6"
+  default = "v1.11.0"
 }
 
 variable "arch" {
