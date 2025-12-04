@@ -1,0 +1,39 @@
+name: Validate Packer config on PR
+
+on:
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v6
+
+      - name: Setup Packer
+        uses: hashicorp/setup-packer@v3
+        with:
+          version: latest
+
+      - name: Initialize Packer
+        env:
+          PACKER_CONFIG_DIR: ${{ github.workspace }}/.packer.d
+          HCLOUD_TOKEN: ${{ secrets.HCLOUD_TOKEN }}
+        shell: bash
+        run: packer init .
+
+      - name: Format check
+        env:
+          PACKER_CONFIG_DIR: ${{ github.workspace }}/.packer.d
+          HCLOUD_TOKEN: ${{ secrets.HCLOUD_TOKEN }}
+        shell: bash
+        run: packer fmt -check .
+
+      - name: Validate configuration
+        env:
+          PACKER_CONFIG_DIR: ${{ github.workspace }}/.packer.d
+          HCLOUD_TOKEN: ${{ secrets.HCLOUD_TOKEN }}
+        shell: bash
+        run: packer validate .
