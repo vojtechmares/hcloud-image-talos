@@ -1,0 +1,78 @@
+name: Update Talos Version
+
+on:
+  schedule:
+    # Run every Monday at 9:00 UTC
+    - cron: '0 9 * * 1'
+  workflow_dispatch: # Allow manual trigger
+
+jobs:
+  check-version:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v6
+
+      - name: Get current Talos version
+        id: current-version
+        run: |
+          CURRENT_VERSION=$(grep 'default = "v' talos.pkr.hcl | grep talos_version -A 1 | tail -1 | sed -E 's/.*"(v[0-9]+\.[0-9]+\.[0-9]+)".*/\1/')
+          echo "version=$CURRENT_VERSION" >> $GITHUB_OUTPUT
+          echo "Current version: $CURRENT_VERSION"
+
+      - name: Get latest Talos version
+        id: latest-version
+        run: |
+          LATEST_VERSION=$(curl -s https://api.github.com/repos/siderolabs/talos/releases/latest | jq -r .tag_name)
+          echo "version=$LATEST_VERSION" >> $GITHUB_OUTPUT
+          echo "Latest version: $LATEST_VERSION"
+
+      - name: Compare versions
+        id: compare
+        run: |
+          CURRENT="${{ steps.current-version.outputs.version }}"
+          LATEST="${{ steps.latest-version.outputs.version }}"
+
+          if [ "$CURRENT" = "$LATEST" ]; then
+            echo "needs-update=false" >> $GITHUB_OUTPUT
+            echo "Already on latest version: $CURRENT"
+          else
+            echo "needs-update=true" >> $GITHUB_OUTPUT
+            echo "Update available: $CURRENT -> $LATEST"
+          fi
+
+      - name: Update Talos version
+        if: steps.compare.outputs.needs-update == 'true'
+        run: |
+          LATEST_VERSION="${{ steps.latest-version.outputs.version }}"
+          sed -i "s/default = \"v[0-9]*\.[0-9]*\.[0-9]*\"/default = \"$LATEST_VERSION\"/" talos.pkr.hcl
+          echo "Updated talos.pkr.hcl to version $LATEST_VERSION"
+
+      - name: Create Pull Request
+        if: steps.compare.outputs.needs-update == 'true'
+        uses: peter-evans/create-pull-request@v7
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          commit-message: "chore: bump talos version to ${{ steps.latest-version.outputs.version }}"
+          title: "chore: bump talos version to ${{ steps.latest-version.outputs.version }}"
+          body: |
+            ## Talos Linux Version Update
+
+            This PR updates Talos Linux from `${{ steps.current-version.outputs.version }}` to `${{ steps.latest-version.outputs.version }}`.
+
+            ### Changes
+            - Updated `talos.pkr.hcl` with the latest Talos version
+
+            ### Release Notes
+            See the [Talos ${{ steps.latest-version.outputs.version }} release notes](https://github.com/siderolabs/talos/releases/tag/${{ steps.latest-version.outputs.version }}) for details.
+
+            ---
+            *This PR was automatically created by the Update Talos Version workflow.*
+          branch: update-talos-${{ steps.latest-version.outputs.version }}
+          delete-branch: true
+          labels: |
+            automated
+            dependencies
